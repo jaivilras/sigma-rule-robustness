@@ -19,7 +19,9 @@ LIVE = "live_verification.json"
 
 
 def _write_json(path: Path, data: object) -> None:
-    path.write_text(json.dumps(data, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+    # Same bytes on every platform, so results can be compared across systems.
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(data, indent=2, sort_keys=False) + "\n")
 
 
 def cmd_fetch(args: argparse.Namespace) -> int:
@@ -51,6 +53,17 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     if not result.ok:
         print("live verification FAILED for some variants; see the JSON output", file=sys.stderr)
         return 1
+    if args.expect:
+        names = [SUMMARY, RULES, *([LIVE] if live else [])]
+        differing = [
+            name
+            for name in names
+            if (out / name).read_bytes() != (Path(args.expect) / name).read_bytes()
+        ]
+        if differing:
+            print(f"results differ from {args.expect}: {', '.join(differing)}", file=sys.stderr)
+            return 1
+        print(f"Reproduced {args.expect}/ byte for byte: {', '.join(names)}")
     return 0
 
 
@@ -127,6 +140,11 @@ def build_parser() -> argparse.ArgumentParser:
         default="model",
         help="model: parser models only (any platform). live: also replay every "
         "verified variant through the real Windows parsers (Windows only).",
+    )
+    run.add_argument(
+        "--expect",
+        metavar="DIR",
+        help="fail unless the output is byte-identical to the results stored in DIR",
     )
     run.set_defaults(func=cmd_evaluate)
 

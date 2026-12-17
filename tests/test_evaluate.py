@@ -190,6 +190,15 @@ def test_cli_evaluate_report_and_variants(
         assert len(list(csv.DictReader(handle))) == 4
     assert not (out / "live_verification.json").exists()
 
+    again = tmp_path / "again"
+    rerun = ["evaluate", "--corpus-dir", str(tiny_corpus.parent), "--out", str(again)]
+    assert cli.main([*rerun, "--expect", str(out)]) == 0
+    assert b"\r" not in (again / "summary.json").read_bytes()
+    (out / "rules.csv").write_text("changed", encoding="utf-8")
+    assert cli.main([*rerun, "--expect", str(out)]) == 1
+    assert "results differ" in capsys.readouterr().err
+
+    out = again
     rule_id = "00000000-0000-4000-8000-000000000001"
     assert cli.main(["report", "--results", str(out), "--rule", rule_id]) == 0
     shown = capsys.readouterr().out

@@ -99,6 +99,18 @@ def render(summary: dict[str, Any], *, markdown: bool = False) -> str:
         )
         out.append("")
         out.extend(_table(CLASS_HEADERS, class_rows(data["by_class"], scope), markdown))
+        confirmed = {
+            name: row
+            for name, row in data["by_class_confirmed_programs"].items()
+            if row["tier"] == "argv-verified"
+        }
+        out.append("")
+        out.append(
+            "Same classes, only trigger events whose program has published per-binary "
+            "evidence of accepting quote insertion:"
+        )
+        out.append("")
+        out.extend(_table(CLASS_HEADERS, class_rows(confirmed, scope), markdown))
         norm = data["normalisation"]
         out.append("")
         out.append(
