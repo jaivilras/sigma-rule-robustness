@@ -115,10 +115,11 @@ def _number(raw: Any) -> float | None:
 
 
 _COMPARE: dict[str, Callable[[float, float], bool]] = {
-    "<": lambda a, b: a < b,
-    "<=": lambda a, b: a <= b,
-    ">": lambda a, b: a > b,
-    ">=": lambda a, b: a >= b,
+    "LT": lambda a, b: a < b,
+    "LTE": lambda a, b: a <= b,
+    "GT": lambda a, b: a > b,
+    "GTE": lambda a, b: a >= b,
+    "NEQ": lambda a, b: a != b,
 }
 
 
@@ -141,7 +142,7 @@ def _value_test(value: Any) -> Callable[[Any, Event], bool]:
         wanted = "true" if value.boolean else "false"
         return lambda raw, _e: (s := _text(raw)) is not None and s.lower() == wanted
     if isinstance(value, SigmaCompareExpression):
-        op = _COMPARE[value.op.value]
+        op = _COMPARE[value.op.name]
         bound = float(value.number.number)
         return lambda raw, _e: (n := _number(raw)) is not None and op(n, bound)
     if isinstance(value, SigmaCIDRExpression):
@@ -190,9 +191,7 @@ def _compile(node: Any, fields: set[str]) -> Predicate:
         # Keyword search: the value may appear in any field.
         value = node.value
         if isinstance(value, SigmaExpansion):
-            alternatives = [
-                _compile(ConditionValueExpression(v), fields) for v in value.values
-            ]
+            alternatives = [_compile(ConditionValueExpression(v), fields) for v in value.values]
             return lambda e: any(alt(e) for alt in alternatives)
         if isinstance(value, SigmaString):
             # Keywords are substring searches unless the author wrote wildcards.
