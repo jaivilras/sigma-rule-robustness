@@ -40,7 +40,19 @@ class CrossCheck:
             "rules_not_convertible": dict(sorted(self.rules_not_convertible.items())),
             "verdicts_compared": self.verdicts_compared,
             "disagreements": len(self.disagreements),
-            "disagreement_examples": self.disagreements[:20],
+            "disagreement_examples": [
+                {
+                    "rule_id": d["rule_id"],
+                    "title": d["title"],
+                    "this_tool": d["this_tool"],
+                    "sqlite_backend": d["sqlite_backend"],
+                    "command_line": d["event"].get("CommandLine"),
+                }
+                for d in self.disagreements[:20]
+            ],
+            "disagreements_with_non_ascii_command_line": sum(
+                not str(d["event"].get("CommandLine", "")).isascii() for d in self.disagreements
+            ),
         }
 
 

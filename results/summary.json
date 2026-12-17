@@ -151,7 +151,7 @@
           "event_pairs_applicable": 7,
           "event_pairs_evaded": 6,
           "not_applicable_reasons": {
-            "no rewritable arguments in the command line": 1,
+            "cmd.exe payload outside the modelled fragment": 1,
             "not a cmd.exe event": 132
           }
         },
@@ -166,7 +166,7 @@
           "event_pairs_applicable": 1,
           "event_pairs_evaded": 0,
           "not_applicable_reasons": {
-            "no rewritable arguments in the command line": 1,
+            "cmd.exe payload outside the modelled fragment": 1,
             "not a cmd.exe event": 132,
             "nothing to rewrite": 6
           }
@@ -412,8 +412,8 @@
           "event_pairs_applicable": 8,
           "event_pairs_evaded": 8,
           "not_applicable_reasons": {
+            "cmd.exe payload outside the modelled fragment": 94,
             "event has no command line": 1054,
-            "no rewritable arguments in the command line": 94,
             "not a cmd.exe event": 2925
           }
         },
@@ -428,8 +428,8 @@
           "event_pairs_applicable": 0,
           "event_pairs_evaded": 0,
           "not_applicable_reasons": {
+            "cmd.exe payload outside the modelled fragment": 94,
             "event has no command line": 1054,
-            "no rewritable arguments in the command line": 94,
             "not a cmd.exe event": 2925,
             "nothing to rewrite": 8
           }

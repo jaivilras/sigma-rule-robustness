@@ -1,0 +1,62 @@
+{
+  "reference": "pySigma SQLite backend",
+  "rules_compared": 1412,
+  "rules_not_convertible": {
+    "79aeeb41-8156-4fac-a0cd-076495ab82a1": "SigmaFeatureNotSupportedByBackendError",
+    "7dc2dedd-7603-461a-bc13-15803d132355": "SQLite: OperationalError"
+  },
+  "verdicts_compared": 228397,
+  "disagreements": 7,
+  "disagreement_examples": [
+    {
+      "rule_id": "1a0f6f16-2099-4753-9a02-43b6ac7a1fa5",
+      "title": "Potential Password Reconnaissance Via Findstr.EXE",
+      "this_tool": true,
+      "sqlite_backend": false,
+      "command_line": "findstr.exe CONTRASE\u00d1A"
+    },
+    {
+      "rule_id": "1a0f6f16-2099-4753-9a02-43b6ac7a1fa5",
+      "title": "Potential Password Reconnaissance Via Findstr.EXE",
+      "this_tool": true,
+      "sqlite_backend": false,
+      "command_line": "findstr.exe HAS\u0141O"
+    },
+    {
+      "rule_id": "5b768e71-86f2-4879-b448-81061cbae951",
+      "title": "Suspicious Manipulation Of Default Accounts Via Net.EXE",
+      "this_tool": true,
+      "sqlite_backend": false,
+      "command_line": "net.exe  USER   j\u00c4RJESTELM\u00c4NVALVOJA "
+    },
+    {
+      "rule_id": "5b768e71-86f2-4879-b448-81061cbae951",
+      "title": "Suspicious Manipulation Of Default Accounts Via Net.EXE",
+      "this_tool": true,
+      "sqlite_backend": false,
+      "command_line": "net.exe  USER   \u0430\u0414\u041c\u0418\u041d\u0418\u0421\u0422\u0420\u0410\u0422\u041e\u0420 "
+    },
+    {
+      "rule_id": "ffa28e60-bdb1-46e0-9f82-05f7a61cc06e",
+      "title": "User Added to Remote Desktop Users Group",
+      "this_tool": true,
+      "sqlite_backend": false,
+      "command_line": "program.exe LOCALGROUP   /ADD uTILISATEURS DU bUREAU \u00c0 DISTANCE"
+    },
+    {
+      "rule_id": "32e280f1-8ad4-46ef-9e80-910657611fbc",
+      "title": "Potential Homoglyph Attack Using Lookalike Characters",
+      "this_tool": true,
+      "sqlite_backend": false,
+      "command_line": "program.exe \u0432"
+    },
+    {
+      "rule_id": "32e280f1-8ad4-46ef-9e80-910657611fbc",
+      "title": "Potential Homoglyph Attack Using Lookalike Characters",
+      "this_tool": true,
+      "sqlite_backend": false,
+      "command_line": "program.exe \u043a"
+    }
+  ],
+  "disagreements_with_non_ascii_command_line": 7
+}

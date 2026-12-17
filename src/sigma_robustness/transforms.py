@@ -315,6 +315,8 @@ def make_variant(transform: Transform, event: Event) -> Variant:
         return Variant(None, "published test found the program rejects quote insertion")
     variant = transform.rewrite(cmdline)
     if variant is None:
+        if transform.tier is Tier.CMD:
+            return Variant(None, "cmd.exe payload outside the modelled fragment")
         return Variant(None, "no rewritable arguments in the command line")
     if variant == cmdline:
         return Variant(None, "nothing to rewrite")

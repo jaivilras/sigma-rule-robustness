@@ -16,6 +16,7 @@ from .transforms import TRANSFORMS, Tier, make_variant, model_equivalent
 SUMMARY = "summary.json"
 RULES = "rules.csv"
 LIVE = "live_verification.json"
+CROSSCHECK = "crosscheck.json"
 
 
 def _write_json(path: Path, data: object) -> None:
@@ -64,6 +65,32 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
             print(f"results differ from {args.expect}: {', '.join(differing)}", file=sys.stderr)
             return 1
         print(f"Reproduced {args.expect}/ byte for byte: {', '.join(names)}")
+    return 0
+
+
+def cmd_crosscheck(args: argparse.Namespace) -> int:
+    try:
+        from .crosscheck import crosscheck
+    except ImportError:
+        print("crosscheck needs pysigma-backend-sqlite (pip install -e .[dev])", file=sys.stderr)
+        return 2
+    try:
+        data = crosscheck(corpus.archive_path(Path(args.corpus_dir))).as_dict()
+    except ImportError:
+        print("crosscheck needs pysigma-backend-sqlite (pip install -e .[dev])", file=sys.stderr)
+        return 2
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    _write_json(out / CROSSCHECK, data)
+    print(f"reference implementation: {data['reference']}")
+    print(f"rules compared: {data['rules_compared']}")
+    print(f"rules the reference could not convert or run: {len(data['rules_not_convertible'])}")
+    print(f"verdicts compared: {data['verdicts_compared']}")
+    print(f"disagreements: {data['disagreements']}")
+    print(
+        "disagreements on a command line with non-ASCII characters: "
+        f"{data['disagreements_with_non_ascii_command_line']}"
+    )
     return 0
 
 
@@ -147,6 +174,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="fail unless the output is byte-identical to the results stored in DIR",
     )
     run.set_defaults(func=cmd_evaluate)
+
+    cross = sub.add_parser("crosscheck", help="compare every verdict with pySigma's SQLite backend")
+    cross.add_argument("--corpus-dir", default=str(corpus.DEFAULT_CORPUS_DIR))
+    cross.add_argument("--out", default="out")
+    cross.set_defaults(func=cmd_crosscheck)
 
     rep = sub.add_parser("report", help="print the tables of a finished evaluation")
     rep.add_argument("--results", default="results")
