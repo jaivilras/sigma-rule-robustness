@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sigma-rule-robustness"
+version = "0.1.0"
+description = "Measures how many Sigma process-creation rules stop firing under parser-verified equivalent command lines."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Jaime Villar Rasero" }]
+requires-python = ">=3.11"
+dependencies = [
+    "pysigma==2.5.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pysigma-backend-sqlite==2.3.0",
+    "pytest>=8",
+    "hypothesis>=6.100",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "types-PyYAML",
+]
+demo = ["pillow>=10"]
+
+[project.scripts]
+sigrob = "sigma_robustness.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["sigma.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "windows_only: needs the real Windows parsers (shell32, UCRT, cmd.exe)",
+    "corpus: needs the pinned SigmaHQ corpus (run `sigrob fetch` first)",
+]

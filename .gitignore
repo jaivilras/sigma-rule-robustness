@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+build/
+dist/
+
+# Pinned SigmaHQ corpus, downloaded by `sigrob fetch` (never committed)
+.corpus/
+
+# Scratch output of local runs; the committed reference run lives in results/
+out/
