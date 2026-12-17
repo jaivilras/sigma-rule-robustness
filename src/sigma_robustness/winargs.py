@@ -149,6 +149,35 @@ def parse_shell32(cmdline: str) -> list[str]:
     return argv
 
 
+_PLACEHOLDERS = "abcdefghijklmnopqrstuvwxyz0123456789"
+_ARGV_SYNTAX = WHITESPACE + '"\\'
+
+
+def content_sequence(cmdline: str) -> str:
+    """Everything except the characters argv-level rewrites may add or change."""
+    return "".join(ch for ch in cmdline if ch not in ' \t"')
+
+
+def skeleton(cmdline: str) -> str:
+    """The command line with its content removed and its syntax kept.
+
+    Quotes, backslashes, spaces and tabs stay where they are. Every other
+    character is replaced by a counter symbol, so the skeleton shows where
+    arguments begin and end but carries none of the original text. The live
+    oracles only ever see skeletons: no string taken from a rule or an event
+    is placed on a real command line.
+    """
+    out: list[str] = []
+    index = 0
+    for ch in cmdline:
+        if ch in _ARGV_SYNTAX:
+            out.append(ch)
+        else:
+            out.append(_PLACEHOLDERS[index % len(_PLACEHOLDERS)])
+            index += 1
+    return "".join(out)
+
+
 def argv_ucrt(cmdline: str) -> list[str]:
     return [arg.value for arg in parse_ucrt(cmdline)]
 
@@ -283,4 +312,30 @@ def cmd_expand(payload: str, env: dict[str, str] | None = None) -> str | None:
         else:
             out.append(ch)
             i += 1
+    return "".join(out)
+
+
+def cmd_skeleton(payload: str) -> str:
+    """A cmd.exe payload with letters and digits replaced, syntax kept.
+
+    Carets, %VARIABLE% references and punctuation stay; everything that could
+    spell a command is replaced by a counter symbol.
+    """
+    out: list[str] = []
+    index = 0
+    i = 0
+    while i < len(payload):
+        ch = payload[i]
+        if ch == "%":
+            end = payload.find("%", i + 1)
+            if end != -1:
+                out.append(payload[i : end + 1])
+                i = end + 1
+                continue
+        if ch.isalnum():
+            out.append(_PLACEHOLDERS[index % 26])
+            index += 1
+        else:
+            out.append(ch)
+        i += 1
     return "".join(out)

@@ -4,6 +4,12 @@ Nothing here runs a command taken from a rule or an event. The only program
 started is the Python interpreter, running a probe that prints the arguments
 (or the raw command line) it received. That is enough to observe how
 `CommandLineToArgvW`, the UCRT startup code and `cmd.exe` treat a string.
+
+The pair checks used by the evaluation go one step further: the probe is only
+given skeletons (see winargs.skeleton), in which every character that is not
+command-line syntax has been replaced by a counter symbol. No text from a rule
+or an event ever appears on a real command line, so the checks are inert and
+do not look like attacks to endpoint security software.
 """
 
 from __future__ import annotations
@@ -18,13 +24,19 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 
-from .winargs import CMD_DEFAULT_ENV, parse_ucrt
+from .winargs import (
+    CMD_DEFAULT_ENV,
+    cmd_expand,
+    cmd_skeleton,
+    content_sequence,
+    parse_ucrt,
+    skeleton,
+)
 
 IS_WINDOWS = sys.platform == "win32"
 
 _ARGV_PROBE = (
-    "import sys, json\n"
-    "sys.stdout.buffer.write(json.dumps(sys.argv[1:]).encode('utf-8'))\n"
+    "import sys, json\nsys.stdout.buffer.write(json.dumps(sys.argv[1:]).encode('utf-8'))\n"
 )
 _RAW_PROBE = (
     "import ctypes, json, sys\n"
@@ -81,9 +93,7 @@ def probe_dir() -> Iterator[Path]:
 
 
 def _run(command: str, cwd: Path, env: dict[str, str] | None = None) -> str:
-    proc = subprocess.run(
-        command, cwd=cwd, env=env, capture_output=True, timeout=60, check=False
-    )
+    proc = subprocess.run(command, cwd=cwd, env=env, capture_output=True, timeout=60, check=False)
     if proc.returncode != 0:
         raise OracleUnavailable(f"probe exited with {proc.returncode}")
     return proc.stdout.decode("utf-8")
@@ -115,8 +125,10 @@ def _ucrt_batch(batch: list[str], directory: Path) -> dict[str, list[str]]:
 
     Each argument is parsed from a clean state, so tails do not influence each
     other unless one leaves a quote open. That case shows up as a wrong number
-    of separators and the batch is then replayed one process per tail.
+    of separators; the batch is then split in two until the tail is alone.
     """
+    if len(batch) == 1:
+        return {batch[0]: ucrt_argv(batch[0], directory)}
     joined = "".join(f"{tail} {_SEPARATOR}" for tail in batch)
     flat = ucrt_argv(joined, directory)
     groups: list[list[str]] = [[]]
@@ -127,7 +139,18 @@ def _ucrt_batch(batch: list[str], directory: Path) -> dict[str, list[str]]:
             groups[-1].append(arg)
     if len(groups) == len(batch) + 1 and not groups[-1]:
         return dict(zip(batch, groups, strict=False))
-    return {tail: ucrt_argv(tail, directory) for tail in batch}
+    half = len(batch) // 2
+    return {**_ucrt_batch(batch[:half], directory), **_ucrt_batch(batch[half:], directory)}
+
+
+def _closes_its_quotes(tail: str) -> bool:
+    """Scheduling hint only: is this tail expected to be safe inside a batch?
+
+    A wrong guess costs time, not correctness: `_ucrt_batch` checks the real
+    parser's output and splits any batch that did not come back intact.
+    """
+    parsed = parse_ucrt(f"x{tail} {_SEPARATOR}")
+    return parsed[-1].value == _SEPARATOR
 
 
 def ucrt_argv_many(tails: Iterable[str], workers: int = 8) -> dict[str, list[str]]:
@@ -135,6 +158,10 @@ def ucrt_argv_many(tails: Iterable[str], workers: int = 8) -> dict[str, list[str
     batches: list[list[str]] = []
     size = 0
     for tail in unique:
+        if not _closes_its_quotes(tail):
+            batches.append([tail])
+            size = _BATCH_CHARS
+            continue
         if not batches or size + len(tail) > _BATCH_CHARS:
             batches.append([])
             size = 0
@@ -187,3 +214,48 @@ def cmd_runs_careted_command(directory: Path) -> bool:
     command = f'"{comspec}" /d /s /c "p^y^t^h^o^n -S -E {_RAW_PROBE_NAME} ok"'
     raw: str = json.loads(_run(command, directory, _cmd_env()))
     return raw.endswith(f"{_RAW_PROBE_NAME} ok")
+
+
+def argv_pairs_confirmed(pairs: Iterable[tuple[str, str]]) -> dict[tuple[str, str], bool]:
+    """For (original, variant) pairs: do the real parsers see the same arguments?
+
+    Three facts are combined for each pair:
+    1. the variant differs from the original only in quotes, spaces and tabs
+       (exact comparison, in Python);
+    2. real `CommandLineToArgvW` returns the same arguments for both strings
+       (a function call, no process involved);
+    3. a real process started with the skeleton of either string receives the
+       same arguments from its UCRT startup code.
+    """
+    _require_windows()
+    unique = sorted(set(pairs))
+    tails = {args_tail(skeleton(line)) for pair in unique for line in pair}
+    ucrt = ucrt_argv_many(tails)
+    out: dict[tuple[str, str], bool] = {}
+    for original, variant in unique:
+        out[(original, variant)] = (
+            content_sequence(original) == content_sequence(variant)
+            and shell32_argv(original)[1:] == shell32_argv(variant)[1:]
+            and ucrt[args_tail(skeleton(original))] == ucrt[args_tail(skeleton(variant))]
+        )
+    return out
+
+
+def cmd_payloads_confirmed(pairs: Iterable[tuple[str, str]]) -> dict[tuple[str, str], bool]:
+    """For (payload, rewritten payload) pairs: does real cmd.exe undo the rewrite?
+
+    The model says the rewritten payload expands to the original one. Real
+    cmd.exe is then asked to expand the skeleton of the rewritten payload, and
+    must return exactly what the model returns for that skeleton.
+    """
+    _require_windows()
+    unique = sorted(set(pairs))
+    skeletons = {rewritten: cmd_skeleton(rewritten) for _, rewritten in unique}
+    passed_on = cmd_passes_on_many(skeletons.values())
+    out: dict[tuple[str, str], bool] = {}
+    for payload, rewritten in unique:
+        skel = skeletons[rewritten]
+        out[(payload, rewritten)] = cmd_expand(rewritten) == payload and passed_on[
+            skel
+        ] == cmd_expand(skel)
+    return out
