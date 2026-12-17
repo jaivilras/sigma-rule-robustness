@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # Lint, types, tests and the full evaluation with the parser models.
+  # The real Windows parsers are not available here; see the windows job.
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: |
+          ruff check src tests scripts
+          ruff format --check src tests scripts
+      - name: Types
+        run: mypy
+      - name: Cache pinned SigmaHQ corpus
+        uses: actions/cache@v4
+        with:
+          path: .corpus
+          key: sigma-552f3fee420ef232a8e5790c4fae591847e32347
+      - name: Fetch pinned SigmaHQ corpus
+        run: sigrob fetch
+      - name: Tests
+        run: pytest -q
+      - name: Evaluation reproduces the committed results
+        run: sigrob evaluate --out out --expect results
+
+  # Same checks, plus everything that needs the real parsers: the model
+  # against shell32, the UCRT and cmd.exe, and the live verification of every
+  # variant used in the evaluation.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Cache pinned SigmaHQ corpus
+        uses: actions/cache@v4
+        with:
+          path: .corpus
+          key: sigma-552f3fee420ef232a8e5790c4fae591847e32347
+      - name: Fetch pinned SigmaHQ corpus
+        run: sigrob fetch
+      - name: Tests (including the real Windows parsers)
+        run: pytest -q
+      - name: Evaluation with live verification reproduces the committed results
+        run: sigrob evaluate --verify live --out out --expect results
