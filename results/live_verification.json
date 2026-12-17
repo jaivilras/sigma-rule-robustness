@@ -1,0 +1,13 @@
+{
+  "mode": "live",
+  "argv_variants_checked": 10387,
+  "argv_variants_confirmed": 10387,
+  "argv_parsers": [
+    "shell32 CommandLineToArgvW (in process, literal strings)",
+    "UCRT startup code (probe process, content-free skeletons)"
+  ],
+  "cmd_variants_checked": 14,
+  "cmd_variants_confirmed": 14,
+  "cmd_caret_in_command_position": true,
+  "failures": []
+}

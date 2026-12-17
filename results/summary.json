@@ -1,0 +1,636 @@
+{
+  "tool_version": "0.1.0",
+  "corpus": {
+    "repository": "https://github.com/SigmaHQ/sigma",
+    "release": "r2026-07-01",
+    "commit": "552f3fee420ef232a8e5790c4fae591847e32347",
+    "content_sha256": "b0a859ed658da040303a3928cc0bed8f564ff8c1c583190b5f38784b14e68ffd",
+    "license": "Detection Rule License (DRL) 1.1",
+    "license_url": "https://github.com/SigmaHQ/Detection-Rule-License"
+  },
+  "denominators": {
+    "rule_files_in_maintained_rule_sets": 3749,
+    "windows_process_creation_rules": 1414,
+    "rules_evaluated": 1414,
+    "rules_unsupported_by_evaluator": 0,
+    "rules_referencing_regression_data": 134,
+    "rules_with_usable_regression_events": 134,
+    "regression_events_not_matching_their_rule": 9,
+    "rules_without_derived_event": 68,
+    "rules_without_any_trigger": 63
+  },
+  "transforms": [
+    {
+      "name": "quote-insert",
+      "tier": "argv-verified",
+      "summary": "empty quote pairs between the characters of each unquoted argument (/add -> /a\"\"d\"\"d)"
+    },
+    {
+      "name": "quote-wrap",
+      "tier": "argv-verified",
+      "summary": "each unquoted argument wrapped in double quotes (/add -> \"/add\")"
+    },
+    {
+      "name": "space-pad",
+      "tier": "argv-verified",
+      "summary": "one extra space added to every gap between arguments"
+    },
+    {
+      "name": "tab-separator",
+      "tier": "argv-verified",
+      "summary": "every gap between arguments replaced by one tab"
+    },
+    {
+      "name": "cmd-caret",
+      "tier": "cmd-verified",
+      "summary": "caret before every letter and digit of a cmd.exe /c payload (whoami -> ^w^h^o^a^m^i)"
+    },
+    {
+      "name": "cmd-envvar",
+      "tier": "cmd-verified",
+      "summary": "default system paths in a cmd.exe /c payload replaced by variables (C:\\Windows -> %SystemRoot%)"
+    },
+    {
+      "name": "option-char",
+      "tier": "unverified",
+      "summary": "leading / and - of option-like arguments swapped (/add -> -add)"
+    },
+    {
+      "name": "case-swap",
+      "tier": "unverified",
+      "summary": "letter case of every argument inverted (/add -> /ADD)"
+    }
+  ],
+  "sets": {
+    "regression": {
+      "description": "SigmaHQ regression samples (independent of this tool)",
+      "rules_with_trigger": 134,
+      "trigger_events": 140,
+      "rules_whose_trigger_has_a_command_line": 134,
+      "any_argv_verified_class": {
+        "rules_evaded_full": 61,
+        "rules_evaded_partial": 1,
+        "rules_not_evaded": 14,
+        "rules_not_applicable": 58
+      },
+      "by_class": {
+        "quote-insert": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 134,
+          "rules_applicable": 72,
+          "rules_not_applicable": 62,
+          "rules_evaded_full": 61,
+          "rules_evaded_partial": 1,
+          "rules_not_evaded": 10,
+          "event_pairs_applicable": 78,
+          "event_pairs_evaded": 66,
+          "not_applicable_reasons": {
+            "no rewritable arguments in the command line": 18,
+            "nothing to rewrite": 4,
+            "program reads the raw command line": 8,
+            "published test found the program rejects quote insertion": 32
+          }
+        },
+        "quote-wrap": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 134,
+          "rules_applicable": 72,
+          "rules_not_applicable": 62,
+          "rules_evaded_full": 35,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 37,
+          "event_pairs_applicable": 78,
+          "event_pairs_evaded": 38,
+          "not_applicable_reasons": {
+            "no rewritable arguments in the command line": 18,
+            "nothing to rewrite": 4,
+            "program reads the raw command line": 8,
+            "published test found the program rejects quote insertion": 32
+          }
+        },
+        "space-pad": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 134,
+          "rules_applicable": 76,
+          "rules_not_applicable": 58,
+          "rules_evaded_full": 2,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 74,
+          "event_pairs_applicable": 82,
+          "event_pairs_evaded": 2,
+          "not_applicable_reasons": {
+            "no rewritable arguments in the command line": 18,
+            "program reads the raw command line": 8,
+            "published test found the program rejects quote insertion": 32
+          }
+        },
+        "tab-separator": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 134,
+          "rules_applicable": 76,
+          "rules_not_applicable": 58,
+          "rules_evaded_full": 35,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 41,
+          "event_pairs_applicable": 82,
+          "event_pairs_evaded": 38,
+          "not_applicable_reasons": {
+            "no rewritable arguments in the command line": 18,
+            "program reads the raw command line": 8,
+            "published test found the program rejects quote insertion": 32
+          }
+        },
+        "cmd-caret": {
+          "tier": "cmd-verified",
+          "rules_with_trigger": 134,
+          "rules_applicable": 7,
+          "rules_not_applicable": 127,
+          "rules_evaded_full": 6,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 1,
+          "event_pairs_applicable": 7,
+          "event_pairs_evaded": 6,
+          "not_applicable_reasons": {
+            "no rewritable arguments in the command line": 1,
+            "not a cmd.exe event": 132
+          }
+        },
+        "cmd-envvar": {
+          "tier": "cmd-verified",
+          "rules_with_trigger": 134,
+          "rules_applicable": 1,
+          "rules_not_applicable": 133,
+          "rules_evaded_full": 0,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 1,
+          "event_pairs_applicable": 1,
+          "event_pairs_evaded": 0,
+          "not_applicable_reasons": {
+            "no rewritable arguments in the command line": 1,
+            "not a cmd.exe event": 132,
+            "nothing to rewrite": 6
+          }
+        },
+        "option-char": {
+          "tier": "unverified",
+          "rules_with_trigger": 134,
+          "rules_applicable": 70,
+          "rules_not_applicable": 64,
+          "rules_evaded_full": 21,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 49,
+          "event_pairs_applicable": 74,
+          "event_pairs_evaded": 21,
+          "not_applicable_reasons": {
+            "no rewritable arguments in the command line": 18,
+            "nothing to rewrite": 40,
+            "program reads the raw command line": 8
+          }
+        },
+        "case-swap": {
+          "tier": "unverified",
+          "rules_with_trigger": 134,
+          "rules_applicable": 106,
+          "rules_not_applicable": 28,
+          "rules_evaded_full": 1,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 105,
+          "event_pairs_applicable": 112,
+          "event_pairs_evaded": 1,
+          "not_applicable_reasons": {
+            "no rewritable arguments in the command line": 18,
+            "nothing to rewrite": 2,
+            "program reads the raw command line": 8
+          }
+        }
+      },
+      "by_class_confirmed_programs": {
+        "quote-insert": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 38,
+          "rules_applicable": 37,
+          "rules_not_applicable": 1,
+          "rules_evaded_full": 35,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 2,
+          "event_pairs_applicable": 40,
+          "event_pairs_evaded": 38,
+          "not_applicable_reasons": {
+            "nothing to rewrite": 1
+          }
+        },
+        "quote-wrap": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 38,
+          "rules_applicable": 37,
+          "rules_not_applicable": 1,
+          "rules_evaded_full": 24,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 13,
+          "event_pairs_applicable": 40,
+          "event_pairs_evaded": 27,
+          "not_applicable_reasons": {
+            "nothing to rewrite": 1
+          }
+        },
+        "space-pad": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 38,
+          "rules_applicable": 38,
+          "rules_not_applicable": 0,
+          "rules_evaded_full": 1,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 37,
+          "event_pairs_applicable": 41,
+          "event_pairs_evaded": 1,
+          "not_applicable_reasons": {}
+        },
+        "tab-separator": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 38,
+          "rules_applicable": 38,
+          "rules_not_applicable": 0,
+          "rules_evaded_full": 24,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 14,
+          "event_pairs_applicable": 41,
+          "event_pairs_evaded": 27,
+          "not_applicable_reasons": {}
+        },
+        "cmd-caret": {
+          "tier": "cmd-verified",
+          "rules_with_trigger": 38,
+          "rules_applicable": 0,
+          "rules_not_applicable": 38,
+          "rules_evaded_full": 0,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 0,
+          "event_pairs_applicable": 0,
+          "event_pairs_evaded": 0,
+          "not_applicable_reasons": {
+            "not a cmd.exe event": 41
+          }
+        },
+        "cmd-envvar": {
+          "tier": "cmd-verified",
+          "rules_with_trigger": 38,
+          "rules_applicable": 0,
+          "rules_not_applicable": 38,
+          "rules_evaded_full": 0,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 0,
+          "event_pairs_applicable": 0,
+          "event_pairs_evaded": 0,
+          "not_applicable_reasons": {
+            "not a cmd.exe event": 41
+          }
+        },
+        "option-char": {
+          "tier": "unverified",
+          "rules_with_trigger": 38,
+          "rules_applicable": 33,
+          "rules_not_applicable": 5,
+          "rules_evaded_full": 8,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 25,
+          "event_pairs_applicable": 36,
+          "event_pairs_evaded": 8,
+          "not_applicable_reasons": {
+            "nothing to rewrite": 5
+          }
+        },
+        "case-swap": {
+          "tier": "unverified",
+          "rules_with_trigger": 38,
+          "rules_applicable": 38,
+          "rules_not_applicable": 0,
+          "rules_evaded_full": 0,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 38,
+          "event_pairs_applicable": 41,
+          "event_pairs_evaded": 0,
+          "not_applicable_reasons": {}
+        }
+      },
+      "normalisation": {
+        "event_pairs_with_command_line": 140,
+        "event_pairs_still_firing": 139,
+        "event_pairs_lost": 1,
+        "rules_losing_a_trigger": 1
+      }
+    },
+    "derived": {
+      "description": "events built from the rule's own strings (biased)",
+      "rules_with_trigger": 1346,
+      "trigger_events": 4081,
+      "rules_whose_trigger_has_a_command_line": 1008,
+      "any_argv_verified_class": {
+        "rules_evaded_full": 946,
+        "rules_evaded_partial": 1,
+        "rules_not_evaded": 15,
+        "rules_not_applicable": 384
+      },
+      "by_class": {
+        "quote-insert": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 1346,
+          "rules_applicable": 947,
+          "rules_not_applicable": 399,
+          "rules_evaded_full": 944,
+          "rules_evaded_partial": 1,
+          "rules_not_evaded": 2,
+          "event_pairs_applicable": 2731,
+          "event_pairs_evaded": 2723,
+          "not_applicable_reasons": {
+            "event has no command line": 1054,
+            "no rewritable arguments in the command line": 5,
+            "nothing to rewrite": 63,
+            "program reads the raw command line": 102,
+            "published test found the program rejects quote insertion": 126
+          }
+        },
+        "quote-wrap": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 1346,
+          "rules_applicable": 941,
+          "rules_not_applicable": 405,
+          "rules_evaded_full": 457,
+          "rules_evaded_partial": 75,
+          "rules_not_evaded": 409,
+          "event_pairs_applicable": 2706,
+          "event_pairs_evaded": 1467,
+          "not_applicable_reasons": {
+            "event has no command line": 1054,
+            "no rewritable arguments in the command line": 5,
+            "nothing to rewrite": 88,
+            "program reads the raw command line": 102,
+            "published test found the program rejects quote insertion": 126
+          }
+        },
+        "space-pad": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 1346,
+          "rules_applicable": 962,
+          "rules_not_applicable": 384,
+          "rules_evaded_full": 129,
+          "rules_evaded_partial": 59,
+          "rules_not_evaded": 774,
+          "event_pairs_applicable": 2794,
+          "event_pairs_evaded": 433,
+          "not_applicable_reasons": {
+            "event has no command line": 1054,
+            "no rewritable arguments in the command line": 5,
+            "program reads the raw command line": 102,
+            "published test found the program rejects quote insertion": 126
+          }
+        },
+        "tab-separator": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 1346,
+          "rules_applicable": 962,
+          "rules_not_applicable": 384,
+          "rules_evaded_full": 415,
+          "rules_evaded_partial": 69,
+          "rules_not_evaded": 478,
+          "event_pairs_applicable": 2794,
+          "event_pairs_evaded": 1332,
+          "not_applicable_reasons": {
+            "event has no command line": 1054,
+            "no rewritable arguments in the command line": 5,
+            "program reads the raw command line": 102,
+            "published test found the program rejects quote insertion": 126
+          }
+        },
+        "cmd-caret": {
+          "tier": "cmd-verified",
+          "rules_with_trigger": 1346,
+          "rules_applicable": 8,
+          "rules_not_applicable": 1338,
+          "rules_evaded_full": 8,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 0,
+          "event_pairs_applicable": 8,
+          "event_pairs_evaded": 8,
+          "not_applicable_reasons": {
+            "event has no command line": 1054,
+            "no rewritable arguments in the command line": 94,
+            "not a cmd.exe event": 2925
+          }
+        },
+        "cmd-envvar": {
+          "tier": "cmd-verified",
+          "rules_with_trigger": 1346,
+          "rules_applicable": 0,
+          "rules_not_applicable": 1346,
+          "rules_evaded_full": 0,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 0,
+          "event_pairs_applicable": 0,
+          "event_pairs_evaded": 0,
+          "not_applicable_reasons": {
+            "event has no command line": 1054,
+            "no rewritable arguments in the command line": 94,
+            "not a cmd.exe event": 2925,
+            "nothing to rewrite": 8
+          }
+        },
+        "option-char": {
+          "tier": "unverified",
+          "rules_with_trigger": 1346,
+          "rules_applicable": 429,
+          "rules_not_applicable": 917,
+          "rules_evaded_full": 341,
+          "rules_evaded_partial": 1,
+          "rules_not_evaded": 87,
+          "event_pairs_applicable": 1102,
+          "event_pairs_evaded": 844,
+          "not_applicable_reasons": {
+            "event has no command line": 1054,
+            "no rewritable arguments in the command line": 5,
+            "nothing to rewrite": 1818,
+            "program reads the raw command line": 102
+          }
+        },
+        "case-swap": {
+          "tier": "unverified",
+          "rules_with_trigger": 1346,
+          "rules_applicable": 964,
+          "rules_not_applicable": 382,
+          "rules_evaded_full": 0,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 964,
+          "event_pairs_applicable": 2843,
+          "event_pairs_evaded": 0,
+          "not_applicable_reasons": {
+            "event has no command line": 1054,
+            "no rewritable arguments in the command line": 5,
+            "nothing to rewrite": 77,
+            "program reads the raw command line": 102
+          }
+        }
+      },
+      "by_class_confirmed_programs": {
+        "quote-insert": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 289,
+          "rules_applicable": 228,
+          "rules_not_applicable": 61,
+          "rules_evaded_full": 228,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 0,
+          "event_pairs_applicable": 603,
+          "event_pairs_evaded": 603,
+          "not_applicable_reasons": {
+            "event has no command line": 83,
+            "nothing to rewrite": 3
+          }
+        },
+        "quote-wrap": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 289,
+          "rules_applicable": 226,
+          "rules_not_applicable": 63,
+          "rules_evaded_full": 124,
+          "rules_evaded_partial": 15,
+          "rules_not_evaded": 87,
+          "event_pairs_applicable": 594,
+          "event_pairs_evaded": 365,
+          "not_applicable_reasons": {
+            "event has no command line": 83,
+            "nothing to rewrite": 12
+          }
+        },
+        "space-pad": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 289,
+          "rules_applicable": 229,
+          "rules_not_applicable": 60,
+          "rules_evaded_full": 29,
+          "rules_evaded_partial": 12,
+          "rules_not_evaded": 188,
+          "event_pairs_applicable": 606,
+          "event_pairs_evaded": 102,
+          "not_applicable_reasons": {
+            "event has no command line": 83
+          }
+        },
+        "tab-separator": {
+          "tier": "argv-verified",
+          "rules_with_trigger": 289,
+          "rules_applicable": 229,
+          "rules_not_applicable": 60,
+          "rules_evaded_full": 114,
+          "rules_evaded_partial": 14,
+          "rules_not_evaded": 101,
+          "event_pairs_applicable": 606,
+          "event_pairs_evaded": 338,
+          "not_applicable_reasons": {
+            "event has no command line": 83
+          }
+        },
+        "cmd-caret": {
+          "tier": "cmd-verified",
+          "rules_with_trigger": 289,
+          "rules_applicable": 0,
+          "rules_not_applicable": 289,
+          "rules_evaded_full": 0,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 0,
+          "event_pairs_applicable": 0,
+          "event_pairs_evaded": 0,
+          "not_applicable_reasons": {
+            "event has no command line": 83,
+            "not a cmd.exe event": 606
+          }
+        },
+        "cmd-envvar": {
+          "tier": "cmd-verified",
+          "rules_with_trigger": 289,
+          "rules_applicable": 0,
+          "rules_not_applicable": 289,
+          "rules_evaded_full": 0,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 0,
+          "event_pairs_applicable": 0,
+          "event_pairs_evaded": 0,
+          "not_applicable_reasons": {
+            "event has no command line": 83,
+            "not a cmd.exe event": 606
+          }
+        },
+        "option-char": {
+          "tier": "unverified",
+          "rules_with_trigger": 289,
+          "rules_applicable": 97,
+          "rules_not_applicable": 192,
+          "rules_evaded_full": 70,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 27,
+          "event_pairs_applicable": 262,
+          "event_pairs_evaded": 182,
+          "not_applicable_reasons": {
+            "event has no command line": 83,
+            "nothing to rewrite": 344
+          }
+        },
+        "case-swap": {
+          "tier": "unverified",
+          "rules_with_trigger": 289,
+          "rules_applicable": 226,
+          "rules_not_applicable": 63,
+          "rules_evaded_full": 0,
+          "rules_evaded_partial": 0,
+          "rules_not_evaded": 226,
+          "event_pairs_applicable": 601,
+          "event_pairs_evaded": 0,
+          "not_applicable_reasons": {
+            "event has no command line": 83,
+            "nothing to rewrite": 5
+          }
+        }
+      },
+      "normalisation": {
+        "event_pairs_with_command_line": 3027,
+        "event_pairs_still_firing": 2544,
+        "event_pairs_lost": 483,
+        "rules_losing_a_trigger": 196
+      }
+    }
+  },
+  "regression_vs_derived_agreement": {
+    "quote-insert": {
+      "rules_compared": 69,
+      "same_verdict": 62
+    },
+    "quote-wrap": {
+      "rules_compared": 69,
+      "same_verdict": 64
+    },
+    "space-pad": {
+      "rules_compared": 73,
+      "same_verdict": 68
+    },
+    "tab-separator": {
+      "rules_compared": 73,
+      "same_verdict": 65
+    },
+    "cmd-caret": {
+      "rules_compared": 0,
+      "same_verdict": 0
+    },
+    "cmd-envvar": {
+      "rules_compared": 0,
+      "same_verdict": 0
+    },
+    "option-char": {
+      "rules_compared": 35,
+      "same_verdict": 33
+    },
+    "case-swap": {
+      "rules_compared": 101,
+      "same_verdict": 100
+    }
+  },
+  "unsupported_rules": {},
+  "regression_problems": {}
+}
