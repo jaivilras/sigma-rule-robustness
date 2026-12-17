@@ -1,0 +1,149 @@
+$ sigrob fetch
+SigmaHQ r2026-07-01 at commit 552f3fee420ef232a8e5790c4fae591847e32347
+content digest verified: b0a859ed658da040303a3928cc0bed8f564ff8c1c583190b5f38784b14e68ffd
+archive: .corpus/sigma-552f3fee420ef232a8e5790c4fae591847e32347.zip
+rules are licensed under the Detection Rule License (DRL) 1.1: https://github.com/SigmaHQ/Detection-Rule-License
+
+$ sigrob variants "tool.exe export /format:csv C:\Temp\out.csv" --image C:\Tools\tool.exe --live
+original        tool.exe export /format:csv C:\Temp\out.csv
+quote-insert    tool.exe e""x""p""o""r""t /""f""o""r""m""a""t"":""c""s""v C"":""\T""e""m""p""\o""u""t"".""c""s""v
+                -> equivalent (real Windows parsers)
+quote-wrap      tool.exe "export" "/format:csv" "C:\Temp\out.csv"
+                -> equivalent (real Windows parsers)
+space-pad       tool.exe  export  /format:csv  C:\Temp\out.csv
+                -> equivalent (real Windows parsers)
+tab-separator   tool.exe<TAB>export<TAB>/format:csv<TAB>C:\Temp\out.csv
+                -> equivalent (real Windows parsers)
+cmd-caret       not applicable: not a cmd.exe event
+cmd-envvar      not applicable: not a cmd.exe event
+option-char     tool.exe export -format:csv C:\Temp\out.csv
+                -> NOT VERIFIED (depends on the program)
+case-swap       tool.exe EXPORT /FORMAT:CSV c:\tEMP\OUT.CSV
+                -> NOT VERIFIED (depends on the program)
+
+$ sigrob evaluate --verify live --out out --expect results
+SigmaHQ r2026-07-01 (commit 552f3fee420e), Detection Rule License (DRL) 1.1
+
+DENOMINATORS
+
+quantity                                                              rules
+--------------------------------------------------------------------  -----
+rule files in rules/, rules-emerging-threats/, rules-threat-hunting/   3749
+in scope: Windows process_creation rules                               1414
+evaluated (parsed by pySigma and supported)                            1414
+with SigmaHQ regression events that fire the rule                       134
+with an event derived from the rule itself                             1346
+no trigger event of either kind                                          63
+
+INPUT: SIGMAHQ REGRESSION SAMPLES (INDEPENDENT OF THIS TOOL)
+
+134 rules, 140 trigger events. Evaded by at least one argv-verified class: 62 of 76 applicable rules (81.6%), which is
+  4.4% of the 1414 rules in scope.
+
+class                   tier  applicable rules  evaded (all triggers)  evaded (some)  % of applicable  % of all in scope
+-------------  -------------  ----------------  ---------------------  -------------  ---------------  -----------------
+quote-insert   argv-verified                72                     61              1            86.1%               4.4%
+quote-wrap     argv-verified                72                     35              0            48.6%               2.5%
+space-pad      argv-verified                76                      2              0             2.6%               0.1%
+tab-separator  argv-verified                76                     35              0            46.1%               2.5%
+cmd-caret       cmd-verified                 7                      6              0            85.7%               0.4%
+cmd-envvar      cmd-verified                 1                      0              0             0.0%               0.0%
+option-char       unverified                70                     21              0            30.0%               1.5%
+case-swap         unverified               106                      1              0             0.9%               0.1%
+
+Same classes, only trigger events whose program has published per-binary evidence of accepting quote insertion:
+
+class                   tier  applicable rules  evaded (all triggers)  evaded (some)  % of applicable  % of all in scope
+-------------  -------------  ----------------  ---------------------  -------------  ---------------  -----------------
+quote-insert   argv-verified                37                     35              0            94.6%               2.5%
+quote-wrap     argv-verified                37                     24              0            64.9%               1.7%
+space-pad      argv-verified                38                      1              0             2.6%               0.1%
+tab-separator  argv-verified                38                     24              0            63.2%               1.7%
+
+Matching on a command line re-serialised from argv: 139 of 140 rule/event pairs still fire (1 lost, in 1 rules).
+
+INPUT: EVENTS BUILT FROM THE RULE'S OWN STRINGS (BIASED)
+
+1346 rules, 4081 trigger events. Evaded by at least one argv-verified class: 947 of 962 applicable rules (98.4%), which is
+  67.0% of the 1414 rules in scope.
+
+class                   tier  applicable rules  evaded (all triggers)  evaded (some)  % of applicable  % of all in scope
+-------------  -------------  ----------------  ---------------------  -------------  ---------------  -----------------
+quote-insert   argv-verified               947                    944              1            99.8%              66.8%
+quote-wrap     argv-verified               941                    457             75            56.5%              37.6%
+space-pad      argv-verified               962                    129             59            19.5%              13.3%
+tab-separator  argv-verified               962                    415             69            50.3%              34.2%
+cmd-caret       cmd-verified                 8                      8              0           100.0%               0.6%
+cmd-envvar      cmd-verified                 0                      0              0              n/a               0.0%
+option-char       unverified               429                    341              1            79.7%              24.2%
+case-swap         unverified               964                      0              0             0.0%               0.0%
+
+Same classes, only trigger events whose program has published per-binary evidence of accepting quote insertion:
+
+class                   tier  applicable rules  evaded (all triggers)  evaded (some)  % of applicable  % of all in scope
+-------------  -------------  ----------------  ---------------------  -------------  ---------------  -----------------
+quote-insert   argv-verified               228                    228              0           100.0%              16.1%
+quote-wrap     argv-verified               226                    124             15            61.5%               9.8%
+space-pad      argv-verified               229                     29             12            17.9%               2.9%
+tab-separator  argv-verified               229                    114             14            55.9%               9.1%
+
+Matching on a command line re-serialised from argv: 2544 of 3027 rule/event pairs still fire (483 lost, in 196 rules).
+
+DO THE TWO INPUTS AGREE (RULES THAT HAVE BOTH)
+
+class          rules compared  same verdict
+-------------  --------------  ------------
+quote-insert               69            62
+quote-wrap                 69            64
+space-pad                  73            68
+tab-separator              73            65
+cmd-caret                   0             0
+cmd-envvar                  0             0
+option-char                35            33
+case-swap                 101           100
+
+Live verification against the real Windows parsers:
+  argv-verified variants confirmed: 10387 of 10387
+  cmd-verified variants confirmed:  14 of 14
+  carets in command position still start the program: True
+
+Reproduced results/ byte for byte: summary.json, rules.csv, live_verification.json
+
+$ sigrob report --rule 7dbbcac2-57a0-45ac-b306-ff30a8bd2981
+Windows AMSI Related Registry Tampering Via CommandLine
+  id 7dbbcac2-57a0-45ac-b306-ff30a8bd2981  level high  author Swachchhanda Shrawan Poudel (Nextron Systems)
+  https://github.com/SigmaHQ/sigma/blob/552f3fee420ef232a8e5790c4fae591847e32347/rules/windows/process_creation/proc_creat
+  ion_win_amsi_registry_tampering.yml
+  input: regression (1 trigger events)
+    quote-insert   full
+    quote-wrap     none
+    space-pad      none
+    tab-separator  none
+    cmd-caret      not-applicable
+    cmd-envvar     not-applicable
+    option-char    none
+    case-swap      none
+  hardening (quote-insert): Keywords are split by empty quote pairs. Match on a command line re-serialised from argv, or
+  anchor on Image/OriginalFileName plus telemetry the caller does not control.
+
+Windows AMSI Related Registry Tampering Via CommandLine
+  id 7dbbcac2-57a0-45ac-b306-ff30a8bd2981  level high  author Swachchhanda Shrawan Poudel (Nextron Systems)
+  https://github.com/SigmaHQ/sigma/blob/552f3fee420ef232a8e5790c4fae591847e32347/rules/windows/process_creation/proc_creat
+  ion_win_amsi_registry_tampering.yml
+  input: derived (4 trigger events)
+    quote-insert   full
+    quote-wrap     full
+    space-pad      full
+    tab-separator  full
+    cmd-caret      not-applicable
+    cmd-envvar     not-applicable
+    option-char    not-applicable
+    case-swap      none
+  hardening (quote-insert): Keywords are split by empty quote pairs. Match on a command line re-serialised from argv, or
+  anchor on Image/OriginalFileName plus telemetry the caller does not control.
+  hardening (quote-wrap): A keyword is only matched together with the space next to it. Drop the space from the value or
+  match on a command line re-serialised from argv.
+  hardening (space-pad): A value spans several arguments with single spaces. Split it into one `contains|all` item per
+  argument.
+  hardening (tab-separator): A value relies on a space as separator. Split it into one `contains|all` item per argument or
+  normalise whitespace before matching.
